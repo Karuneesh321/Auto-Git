@@ -1,5 +1,6 @@
 import { Octokit } from "@octokit/rest";
 import { env } from "../config/env.js";
+import { getWebhookCallbackUrl } from "../config/public-url.js";
 
 export type GitHubRepo = {
   id: number;
@@ -34,7 +35,7 @@ export class GitHubService {
       active: true,
       events: ["issues", "pull_request", "push"],
       config: {
-        url: env.GITHUB_WEBHOOK_CALLBACK_URL ?? `${env.API_BASE_URL}/webhooks/github`,
+        url: getWebhookCallbackUrl(),
         content_type: "json",
         secret: env.GITHUB_WEBHOOK_SECRET,
         insecure_ssl: "0"

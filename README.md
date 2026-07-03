@@ -42,6 +42,7 @@ The frontend runs on `http://localhost:5173` and the backend runs on `http://loc
 Create `.env` from `.env.example`.
 
 - `DATABASE_URL`: Neon PostgreSQL connection string
+- `API_BASE_URL`: public backend URL, for example `https://auto-git-p04w.onrender.com`
 - `JWT_SECRET`: long random signing secret
 - `ENCRYPTION_KEY`: 32-byte base64 key for token encryption
 - `GITHUB_CLIENT_ID`: GitHub OAuth app client id
@@ -49,6 +50,7 @@ Create `.env` from `.env.example`.
 - `GITHUB_WEBHOOK_SECRET`: webhook signing secret
 - `GITHUB_WEBHOOK_CALLBACK_URL`: public backend webhook URL
 - `CLIENT_URL`: frontend URL for redirects and CORS
+- `CLIENT_URLS`: comma-separated list of allowed frontend origins for CORS
 - `GEMINI_API_KEY`: optional Gemini API key
 
 Generate an encryption key:
@@ -83,15 +85,17 @@ npm run prisma:migrate
 Production callback example:
 
 ```text
-https://your-render-app.onrender.com/auth/callback
+https://auto-git-p04w.onrender.com/auth/callback
 ```
+
+Your GitHub OAuth App must use this exact URL as its Authorization callback URL in production.
 
 ## GitHub Webhook Setup
 
 Connected repositories are provisioned automatically with the GitHub REST API. The webhook URL must be public HTTPS in production:
 
 ```text
-https://your-render-app.onrender.com/webhooks/github
+https://auto-git-p04w.onrender.com/webhooks/github
 ```
 
 The app verifies `X-Hub-Signature-256`, deduplicates `X-GitHub-Delivery`, and stores every valid event.
@@ -109,9 +113,13 @@ Add `GEMINI_API_KEY` to enable issue and pull request summaries. If omitted, the
 ### Backend on Render
 
 - Root directory: repository root
-- Build command: `npm install && npm run prisma:deploy && npm run build --workspace server`
+- Build command: `npm install && npm run prisma:generate && npm run prisma:deploy && npm run build --workspace server`
 - Start command: `npm run start --workspace server`
 - Add all backend environment variables from `.env.example`
+- Set `API_BASE_URL=https://auto-git-p04w.onrender.com`
+- Set `CLIENT_URL=https://auto-git-client-hab3-pink.vercel.app`
+- Set `CLIENT_URLS=https://auto-git-client-hab3-pink.vercel.app,http://localhost:5173`
+- Set `GITHUB_WEBHOOK_CALLBACK_URL=https://auto-git-p04w.onrender.com/webhooks/github`
 
 ### Frontend on Vercel
 
@@ -119,6 +127,7 @@ Add `GEMINI_API_KEY` to enable issue and pull request summaries. If omitted, the
 - Build command: `npm run build`
 - Output directory: `dist`
 - Add `VITE_API_URL` and `VITE_SOCKET_URL`
+- Set both to `https://auto-git-p04w.onrender.com`
 
 ### Database on Neon
 
@@ -149,4 +158,3 @@ Run the app locally and capture:
 - `DELETE /rules/:id`
 - `GET /stats`
 - `PUT /settings/slack`
-

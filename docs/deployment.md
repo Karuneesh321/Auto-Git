@@ -17,16 +17,28 @@ npm run start --workspace server
 ```
 
 5. Configure environment variables from `.env.example`.
-6. Set `CLIENT_URL` to your primary frontend URL, for example:
+6. Set `API_BASE_URL` to your Render backend URL:
+
+```text
+https://auto-git-p04w.onrender.com
+```
+
+7. Set `CLIENT_URL` to your primary frontend URL:
 
 ```text
 https://auto-git-client-hab3-pink.vercel.app
 ```
 
-7. Set `CLIENT_URLS` to every allowed browser origin, comma-separated:
+8. Set `CLIENT_URLS` to every allowed browser origin, comma-separated:
 
 ```text
 https://auto-git-client-hab3-pink.vercel.app,http://localhost:5173
+```
+
+9. Set `GITHUB_WEBHOOK_CALLBACK_URL` to:
+
+```text
+https://auto-git-p04w.onrender.com/webhooks/github
 ```
 
 ## Vercel Frontend
@@ -54,11 +66,13 @@ VITE_SOCKET_URL=https://auto-git-p04w.onrender.com
 OAuth callback:
 
 ```text
-https://your-render-app.onrender.com/auth/callback
+https://auto-git-p04w.onrender.com/auth/callback
 ```
+
+Set this exact value as the GitHub OAuth App "Authorization callback URL".
 
 Webhook callback:
 
 ```text
-https://your-render-app.onrender.com/webhooks/github
+https://auto-git-p04w.onrender.com/webhooks/github
 ```

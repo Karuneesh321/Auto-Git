@@ -3,16 +3,18 @@ import { Router } from "express";
 import { z } from "zod";
 import { env } from "../config/env.js";
 import { prisma } from "../config/prisma.js";
+import { getOAuthCallbackUrl } from "../config/public-url.js";
 import { requireAuth } from "../middleware/auth.js";
 import { encrypt } from "../utils/crypto.js";
 import { signSession } from "../utils/jwt.js";
 
 export const authRouter = Router();
 
-authRouter.post("/github", (_req, res) => {
+authRouter.post("/github", (req, res) => {
+  const redirectUri = getOAuthCallbackUrl(req);
   const params = new URLSearchParams({
     client_id: env.GITHUB_CLIENT_ID,
-    redirect_uri: `${env.API_BASE_URL}/auth/callback`,
+    redirect_uri: redirectUri,
     scope: "read:user user:email repo admin:repo_hook",
     allow_signup: "true"
   });
@@ -22,13 +24,14 @@ authRouter.post("/github", (_req, res) => {
 authRouter.get("/callback", async (req, res, next) => {
   try {
     const { code } = z.object({ code: z.string() }).parse(req.query);
+    const redirectUri = getOAuthCallbackUrl(req);
     const tokenResponse = await axios.post(
       "https://github.com/login/oauth/access_token",
       {
         client_id: env.GITHUB_CLIENT_ID,
         client_secret: env.GITHUB_CLIENT_SECRET,
         code,
-        redirect_uri: `${env.API_BASE_URL}/auth/callback`
+        redirect_uri: redirectUri
       },
       { headers: { Accept: "application/json" } }
     );
