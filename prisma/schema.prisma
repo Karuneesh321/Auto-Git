@@ -1,0 +1,77 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id              String       @id @default(cuid())
+  githubId        String       @unique
+  username        String
+  avatar          String?
+  email           String?
+  accessToken     String
+  slackWebhookUrl String?
+  createdAt       DateTime     @default(now())
+  repositories    Repository[]
+}
+
+model Repository {
+  id        String   @id @default(cuid())
+  repoId    String   @unique
+  name      String
+  owner     String
+  webhookId String
+  userId    String
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  rules     Rule[]
+  events    Event[]
+
+  @@index([userId])
+}
+
+model Rule {
+  id            String     @id @default(cuid())
+  repositoryId  String
+  eventType     String
+  keyword       String?
+  action        String
+  slackEnabled  Boolean    @default(false)
+  enabled       Boolean    @default(true)
+  createdAt     DateTime   @default(now())
+  repository    Repository @relation(fields: [repositoryId], references: [id], onDelete: Cascade)
+
+  @@index([repositoryId])
+}
+
+model Event {
+  id           String      @id @default(cuid())
+  deliveryId   String      @unique
+  repositoryId String
+  eventType    String
+  payload      Json
+  processed    Boolean     @default(false)
+  createdAt    DateTime    @default(now())
+  repository   Repository  @relation(fields: [repositoryId], references: [id], onDelete: Cascade)
+  actionLogs   ActionLog[]
+
+  @@index([repositoryId])
+  @@index([eventType])
+  @@index([createdAt])
+}
+
+model ActionLog {
+  id         String   @id @default(cuid())
+  eventId    String
+  actionType String
+  status     String
+  response   Json?
+  createdAt  DateTime @default(now())
+  event      Event    @relation(fields: [eventId], references: [id], onDelete: Cascade)
+
+  @@index([eventId])
+}
