@@ -7,7 +7,7 @@
 3. Set build command:
 
 ```bash
-npm install && npm run prisma:deploy && npm run build --workspace server
+npm install && npm run prisma:generate && npm run prisma:deploy && npm run build --workspace server
 ```
 
 4. Set start command:
@@ -17,6 +17,17 @@ npm run start --workspace server
 ```
 
 5. Configure environment variables from `.env.example`.
+6. Set `CLIENT_URL` to your primary frontend URL, for example:
+
+```text
+https://auto-git-client-hab3-pink.vercel.app
+```
+
+7. Set `CLIENT_URLS` to every allowed browser origin, comma-separated:
+
+```text
+https://auto-git-client-hab3-pink.vercel.app,http://localhost:5173
+```
 
 ## Vercel Frontend
 
@@ -24,7 +35,12 @@ npm run start --workspace server
 2. Set root directory to `client`.
 3. Set build command to `npm run build`.
 4. Set output directory to `dist`.
-5. Configure `VITE_API_URL` and `VITE_SOCKET_URL`.
+5. Configure `VITE_API_URL` and `VITE_SOCKET_URL`:
+
+```text
+VITE_API_URL=https://auto-git-p04w.onrender.com
+VITE_SOCKET_URL=https://auto-git-p04w.onrender.com
+```
 
 ## Neon PostgreSQL
 
@@ -46,4 +62,3 @@ Webhook callback:
 ```text
 https://your-render-app.onrender.com/webhooks/github
 ```
-

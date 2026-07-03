@@ -3,7 +3,7 @@ services:
     name: github-automation-bot-api
     env: node
     plan: starter
-    buildCommand: npm install && npm run prisma:deploy && npm run build --workspace server
+    buildCommand: npm install && npm run prisma:generate && npm run prisma:deploy && npm run build --workspace server
     startCommand: npm run start --workspace server
     healthCheckPath: /health
     envVars:
@@ -22,6 +22,8 @@ services:
       - key: GITHUB_WEBHOOK_SECRET
         sync: false
       - key: CLIENT_URL
+        sync: false
+      - key: CLIENT_URLS
         sync: false
       - key: GEMINI_API_KEY
         sync: false

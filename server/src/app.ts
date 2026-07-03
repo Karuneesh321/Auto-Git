@@ -3,6 +3,7 @@ import cors from "cors";
 import express from "express";
 import helmet from "helmet";
 import rateLimit from "express-rate-limit";
+import { isAllowedOrigin } from "./config/cors.js";
 import { env } from "./config/env.js";
 import { captureRawBody } from "./middleware/rawBody.js";
 import { errorHandler, notFound } from "./middleware/errors.js";
@@ -19,7 +20,13 @@ export const createApp = () => {
 
   app.use(helmet());
   app.use(compression());
-  app.use(cors({ origin: env.CLIENT_URL, credentials: true }));
+  app.use(cors({
+    origin: (origin, callback) => {
+      if (isAllowedOrigin(origin)) return callback(null, true);
+      return callback(new Error(`CORS origin not allowed: ${origin}`));
+    },
+    credentials: true
+  }));
   app.use(rateLimit({ windowMs: 60_000, limit: 120 }));
   app.use(express.json({ verify: captureRawBody, limit: "2mb" }));
 

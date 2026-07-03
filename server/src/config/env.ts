@@ -10,6 +10,7 @@ const envSchema = z.object({
   DATABASE_URL: z.string().min(1),
   API_BASE_URL: z.string().url().default("http://localhost:8080"),
   CLIENT_URL: z.string().url().default("http://localhost:5173"),
+  CLIENT_URLS: z.string().optional(),
   JWT_SECRET: z.string().min(24),
   ENCRYPTION_KEY: z.string().min(32),
   GITHUB_CLIENT_ID: z.string().min(1),
